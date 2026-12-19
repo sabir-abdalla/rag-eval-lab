@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "currency": "USD",
+  "notes": "Prices only, never credentials. LLM prices are per 1,000 tokens; rerank prices per 1,000 query-document pairs.",
+  "updated": "2026-12-11",
+  "llm": {
+    "deterministic-v1": {
+      "input_per_1k": 0.0,
+      "output_per_1k": 0.0,
+      "description": "Offline extractive reader; no marginal cost."
+    },
+    "gpt-4o-mini": {
+      "input_per_1k": 0.00015,
+      "output_per_1k": 0.0006,
+      "description": "Hosted reference tier."
+    },
+    "gpt-4o": {
+      "input_per_1k": 0.0025,
+      "output_per_1k": 0.01,
+      "description": "Hosted premium tier."
+    },
+    "deepseek-chat": {
+      "input_per_1k": 0.00027,
+      "output_per_1k": 0.0011,
+      "description": "Hosted budget tier (OpenAI-compatible endpoint)."
+    },
+    "ollama:llama3.1:8b": {
+      "input_per_1k": 0.0,
+      "output_per_1k": 0.0,
+      "description": "Local; cost is electricity, not tokens."
+    }
+  },
+  "embedding": {
+    "hashing-256": {
+      "per_1k_tokens": 0.0,
+      "description": "Offline feature hashing; no marginal cost."
+    },
+    "text-embedding-3-small": {
+      "per_1k_tokens": 0.00002
+    },
+    "text-embedding-3-large": {
+      "per_1k_tokens": 0.00013
+    },
+    "sentence-transformers/all-MiniLM-L6-v2": {
+      "per_1k_tokens": 0.0,
+      "description": "Local model; compute cost only."
+    }
+  },
+  "rerank": {
+    "lexical-overlap-v1": {
+      "per_1k_pairs": 0.0,
+      "description": "Offline lexical cross-encoder stand-in."
+    },
+    "bge-reranker-base": {
+      "per_1k_pairs": 0.0,
+      "description": "Self-hosted CPU/GPU; compute cost only."
+    },
+    "cohere-rerank-3.5": {
+      "per_1k_pairs": 0.002,
+      "description": "Hosted reranker, priced per 1,000 search units."
+    }
+  }
+}

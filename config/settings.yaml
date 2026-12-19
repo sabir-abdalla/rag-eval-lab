@@ -1,0 +1,28 @@
+seed: 42
+
+llm_provider: deterministic
+llm_model: deterministic-v1
+llm_temperature: 0.0
+llm_max_tokens: 256
+
+embedding_provider: hashing
+embedding_model: hashing-256
+embedding_dim: 256
+
+rerank_enabled: true
+rerank_provider: lexical
+rerank_model: lexical-overlap-v1
+
+chunking_strategy: recursive
+chunk_size_tokens: 512
+chunk_overlap_tokens: 50
+
+top_k_dense: 10
+top_k_sparse: 10
+top_k_fused: 10
+top_k_rerank: 3
+rrf_k: 60
+
+judge_provider: deterministic
+abstention_score_floor: 0.0
+abstention_min_coverage: 0.34

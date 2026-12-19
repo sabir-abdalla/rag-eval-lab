@@ -1,0 +1,868 @@
+{
+  "chunk_overlap_tokens": 50,
+  "chunk_size_tokens": 512,
+  "corpus": {
+    "n_by_format": {
+      "markdown": 159,
+      "python": 267
+    },
+    "n_documents": 426,
+    "total_chars": 1727652,
+    "total_tokens": 626040
+  },
+  "definitions": {
+    "evidence_resolution": "Resolution is delegated to common.anchors, shared with the evaluation suite: exact substring search, char_start must equal a located index, ambiguous anchors are rejected. Unresolvable questions are listed in unresolved_evidence and excluded from the percentages.",
+    "histogram": "Half-open buckets [edge_i, edge_i+1); the last bucket is open-ended (>= last edge). Bucket label edge_i-edge_i+1-1.",
+    "length_units": "Lengths are measured on the normalised document text; token counts use llm.tokenizer.count_tokens (4-character alphanumeric pieces, one token per punctuation mark).",
+    "p90": "90th percentile with linear interpolation over the chunk-length distribution.",
+    "pct_over_512_tokens": "Percentage (0-100) of chunks with token_count > 512.",
+    "pct_under_64_tokens": "Percentage (0-100) of chunks with token_count < 64.",
+    "per_anchor": "Outcome per evidence anchor: single_chunk = some chunk fully contains it; split_across_boundary = no chunk contains it but a chunk overlaps >= 50 %; not_in_any_chunk = no chunk overlaps >= 50 %, i.e. text was lost.",
+    "per_anchor_single_chunk_rate": "Share of evidence anchors fully contained in at least one chunk. The direct measure of boundary truncation.",
+    "per_format": "Per-format statistics are reported separately so that the 267 tiny Python examples cannot be hidden by the 159 prose pages (and vice versa).",
+    "per_question": "Outcome per answerable question: single_chunk = one chunk contains all of its anchors (top-1 self-sufficient); split_across_chunks = all anchors covered but dispersed over chunks/documents; split_across_boundary = an anchor was cut; not_in_any_chunk = an anchor was lost. Synthesis questions are multi-document by schema, so this rate is diluted by them; use per_single_anchor_question.",
+    "per_single_anchor_question": "Same outcome, restricted to questions with exactly one evidence anchor (lookup + exact_term). per_question_single_chunk_rate is this block's pct_single_chunk: the fair 'is one chunk enough?' rate.",
+    "recursive_strategy": "Sentence-granular merging (code blocks at line granularity) to the target size; heading and paragraph boundaries are preferred cut points when at least 32 tokens remain, and the 50-token overlap is a target that unit boundaries can reduce but never exceed.",
+    "self_sufficiency_units": "Percentages in [0, 100]; counts are reported alongside. Only answerable questions whose anchors resolve exactly are counted; unanswerable questions carry no evidence (SCHEMAS §3) and are excluded. Anchor coverage and relevance come from common.anchors (covered = span fully contained, relevant = >= 50 % overlap).",
+    "semantic_strategy": "Breakpoints sit where adjacent 3-unit windows have cosine similarity below the 25th percentile of that document's own window-similarity distribution; 0-token overlap, and breakpoints that would leave < 32 tokens are ignored.",
+    "sweep": "Rows are ordered by (chunk_size_tokens, strategy). Each row repeats the three self-sufficiency rates for that (strategy, size) so the strategies' divergence as chunks shrink is visible without reading the full per-strategy blocks."
+  },
+  "deviations": [
+    "Markdown headings inside fenced code blocks are not headings. common.text.extract_headings is a pure ATX scan, which turns Python comments in code fences into headings (20 false headings across 5 corpus documents); ingest masks fenced lines before calling it.",
+    "Python documents have no ATX headings, so metadata.headings holds the module-level def/class names and metadata.section_count == len(headings) still holds (SCHEMAS §1)."
+  ],
+  "golden": {
+    "available": true,
+    "n_answerable": 32,
+    "n_questions": 40,
+    "n_unanswerable": 8,
+    "note": null,
+    "path": "data/golden/qa.jsonl"
+  },
+  "schema_version": "1.0",
+  "seed": 42,
+  "strategies": {
+    "fixed": {
+      "chars": {
+        "max": 2786,
+        "mean": 1183.68907,
+        "median": 1232.5,
+        "min": 70,
+        "p90": 1603.0
+      },
+      "chunk_count": 1592,
+      "histogram": {
+        "bucket_counts": [
+          10,
+          120,
+          179,
+          117,
+          1166,
+          0,
+          0
+        ],
+        "bucket_edges": [
+          0,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048
+        ],
+        "bucket_labels": [
+          "0-63",
+          "64-127",
+          "128-255",
+          "256-511",
+          "512-1023",
+          "1024-2047",
+          "2048+"
+        ]
+      },
+      "n_documents": 426,
+      "pct_over_512_tokens": 0.0,
+      "pct_under_64_tokens": 0.628141,
+      "per_format": {
+        "markdown": {
+          "chars": {
+            "max": 2786,
+            "mean": 1293.428901,
+            "median": 1272.0,
+            "min": 70,
+            "p90": 1605.0
+          },
+          "chunk_count": 1301,
+          "histogram": {
+            "bucket_counts": [
+              9,
+              35,
+              44,
+              71,
+              1142,
+              0,
+              0
+            ],
+            "bucket_edges": [
+              0,
+              64,
+              128,
+              256,
+              512,
+              1024,
+              2048
+            ],
+            "bucket_labels": [
+              "0-63",
+              "64-127",
+              "128-255",
+              "256-511",
+              "512-1023",
+              "1024-2047",
+              "2048+"
+            ]
+          },
+          "n_documents": 159,
+          "pct_over_512_tokens": 0.0,
+          "pct_under_64_tokens": 0.691776,
+          "tokens": {
+            "max": 512,
+            "mean": 479.809377,
+            "median": 512.0,
+            "min": 17,
+            "p90": 512.0
+          }
+        },
+        "python": {
+          "chars": {
+            "max": 2228,
+            "mean": 693.065292,
+            "median": 522.0,
+            "min": 132,
+            "p90": 1385.0
+          },
+          "chunk_count": 291,
+          "histogram": {
+            "bucket_counts": [
+              1,
+              85,
+              135,
+              46,
+              24,
+              0,
+              0
+            ],
+            "bucket_edges": [
+              0,
+              64,
+              128,
+              256,
+              512,
+              1024,
+              2048
+            ],
+            "bucket_labels": [
+              "0-63",
+              "64-127",
+              "128-255",
+              "256-511",
+              "512-1023",
+              "1024-2047",
+              "2048+"
+            ]
+          },
+          "n_documents": 267,
+          "pct_over_512_tokens": 0.0,
+          "pct_under_64_tokens": 0.343643,
+          "tokens": {
+            "max": 512,
+            "mean": 206.556701,
+            "median": 164.0,
+            "min": 54,
+            "p90": 383.0
+          }
+        }
+      },
+      "self_sufficiency": {
+        "available": true,
+        "by_query_type": {
+          "exact_term": {
+            "n": 8,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 8,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 100.0,
+            "pct_split_across_boundary": 0.0,
+            "pct_split_across_chunks": 0.0
+          },
+          "lookup": {
+            "n": 16,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 16,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 100.0,
+            "pct_split_across_boundary": 0.0,
+            "pct_split_across_chunks": 0.0
+          },
+          "synthesis": {
+            "n": 8,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 0,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 8,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 0.0,
+            "pct_split_across_boundary": 0.0,
+            "pct_split_across_chunks": 100.0
+          },
+          "unanswerable": {
+            "n": 0,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 0,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": null,
+            "pct_single_chunk": null,
+            "pct_split_across_boundary": null,
+            "pct_split_across_chunks": null
+          }
+        },
+        "note": null,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 0.0,
+        "pct_split_across_chunks": 25.0,
+        "per_anchor": {
+          "n": 41,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 41,
+          "n_split_across_boundary": 0,
+          "n_split_across_chunks": 0,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 100.0,
+          "pct_split_across_boundary": 0.0,
+          "pct_split_across_chunks": 0.0
+        },
+        "per_anchor_single_chunk_rate": 100.0,
+        "per_question": {
+          "n": 32,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 24,
+          "n_split_across_boundary": 0,
+          "n_split_across_chunks": 8,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 75.0,
+          "pct_split_across_boundary": 0.0,
+          "pct_split_across_chunks": 25.0
+        },
+        "per_question_single_chunk_rate": 100.0,
+        "per_single_anchor_question": {
+          "n": 24,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 24,
+          "n_split_across_boundary": 0,
+          "n_split_across_chunks": 0,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 100.0,
+          "pct_split_across_boundary": 0.0,
+          "pct_split_across_chunks": 0.0
+        },
+        "unresolved_evidence": []
+      },
+      "tokens": {
+        "max": 512,
+        "mean": 429.861809,
+        "median": 512.0,
+        "min": 17,
+        "p90": 512.0
+      }
+    },
+    "recursive": {
+      "chars": {
+        "max": 2957,
+        "mean": 978.435536,
+        "median": 1090.5,
+        "min": 70,
+        "p90": 1453.0
+      },
+      "chunk_count": 1846,
+      "histogram": {
+        "bucket_counts": [
+          129,
+          131,
+          253,
+          1321,
+          12,
+          0,
+          0
+        ],
+        "bucket_edges": [
+          0,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048
+        ],
+        "bucket_labels": [
+          "0-63",
+          "64-127",
+          "128-255",
+          "256-511",
+          "512-1023",
+          "1024-2047",
+          "2048+"
+        ]
+      },
+      "n_documents": 426,
+      "pct_over_512_tokens": 0.0,
+      "pct_under_64_tokens": 6.988082,
+      "per_format": {
+        "markdown": {
+          "chars": {
+            "max": 2957,
+            "mean": 1033.157014,
+            "median": 1125.0,
+            "min": 70,
+            "p90": 1454.0
+          },
+          "chunk_count": 1554,
+          "histogram": {
+            "bucket_counts": [
+              128,
+              46,
+              117,
+              1253,
+              10,
+              0,
+              0
+            ],
+            "bucket_edges": [
+              0,
+              64,
+              128,
+              256,
+              512,
+              1024,
+              2048
+            ],
+            "bucket_labels": [
+              "0-63",
+              "64-127",
+              "128-255",
+              "256-511",
+              "512-1023",
+              "1024-2047",
+              "2048+"
+            ]
+          },
+          "n_documents": 159,
+          "pct_over_512_tokens": 0.0,
+          "pct_under_64_tokens": 8.236808,
+          "tokens": {
+            "max": 512,
+            "mean": 383.513514,
+            "median": 450.0,
+            "min": 17,
+            "p90": 493.0
+          }
+        },
+        "python": {
+          "chars": {
+            "max": 2185,
+            "mean": 687.212329,
+            "median": 522.5,
+            "min": 165,
+            "p90": 1393.0
+          },
+          "chunk_count": 292,
+          "histogram": {
+            "bucket_counts": [
+              1,
+              85,
+              136,
+              68,
+              2,
+              0,
+              0
+            ],
+            "bucket_edges": [
+              0,
+              64,
+              128,
+              256,
+              512,
+              1024,
+              2048
+            ],
+            "bucket_labels": [
+              "0-63",
+              "64-127",
+              "128-255",
+              "256-511",
+              "512-1023",
+              "1024-2047",
+              "2048+"
+            ]
+          },
+          "n_documents": 267,
+          "pct_over_512_tokens": 0.0,
+          "pct_under_64_tokens": 0.342466,
+          "tokens": {
+            "max": 512,
+            "mean": 204.945205,
+            "median": 164.0,
+            "min": 46,
+            "p90": 385.5
+          }
+        }
+      },
+      "self_sufficiency": {
+        "available": true,
+        "by_query_type": {
+          "exact_term": {
+            "n": 8,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 8,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 100.0,
+            "pct_split_across_boundary": 0.0,
+            "pct_split_across_chunks": 0.0
+          },
+          "lookup": {
+            "n": 16,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 16,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 100.0,
+            "pct_split_across_boundary": 0.0,
+            "pct_split_across_chunks": 0.0
+          },
+          "synthesis": {
+            "n": 8,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 0,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 8,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 0.0,
+            "pct_split_across_boundary": 0.0,
+            "pct_split_across_chunks": 100.0
+          },
+          "unanswerable": {
+            "n": 0,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 0,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": null,
+            "pct_single_chunk": null,
+            "pct_split_across_boundary": null,
+            "pct_split_across_chunks": null
+          }
+        },
+        "note": null,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 0.0,
+        "pct_split_across_chunks": 25.0,
+        "per_anchor": {
+          "n": 41,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 41,
+          "n_split_across_boundary": 0,
+          "n_split_across_chunks": 0,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 100.0,
+          "pct_split_across_boundary": 0.0,
+          "pct_split_across_chunks": 0.0
+        },
+        "per_anchor_single_chunk_rate": 100.0,
+        "per_question": {
+          "n": 32,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 24,
+          "n_split_across_boundary": 0,
+          "n_split_across_chunks": 8,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 75.0,
+          "pct_split_across_boundary": 0.0,
+          "pct_split_across_chunks": 25.0
+        },
+        "per_question_single_chunk_rate": 100.0,
+        "per_single_anchor_question": {
+          "n": 24,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 24,
+          "n_split_across_boundary": 0,
+          "n_split_across_chunks": 0,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 100.0,
+          "pct_split_across_boundary": 0.0,
+          "pct_split_across_chunks": 0.0
+        },
+        "unresolved_evidence": []
+      },
+      "tokens": {
+        "max": 512,
+        "mean": 355.267606,
+        "median": 436.0,
+        "min": 17,
+        "p90": 492.0
+      }
+    },
+    "semantic": {
+      "chars": {
+        "max": 2599,
+        "mean": 398.414193,
+        "median": 254.0,
+        "min": 8,
+        "p90": 1048.9
+      },
+      "chunk_count": 4312,
+      "histogram": {
+        "bucket_counts": [
+          1533,
+          1284,
+          727,
+          758,
+          10,
+          0,
+          0
+        ],
+        "bucket_edges": [
+          0,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048
+        ],
+        "bucket_labels": [
+          "0-63",
+          "64-127",
+          "128-255",
+          "256-511",
+          "512-1023",
+          "1024-2047",
+          "2048+"
+        ]
+      },
+      "n_documents": 426,
+      "pct_over_512_tokens": 0.0,
+      "pct_under_64_tokens": 35.551948,
+      "per_format": {
+        "markdown": {
+          "chars": {
+            "max": 2599,
+            "mean": 459.613808,
+            "median": 316.0,
+            "min": 27,
+            "p90": 1086.0
+          },
+          "chunk_count": 3317,
+          "histogram": {
+            "bucket_counts": [
+              858,
+              995,
+              698,
+              758,
+              8,
+              0,
+              0
+            ],
+            "bucket_edges": [
+              0,
+              64,
+              128,
+              256,
+              512,
+              1024,
+              2048
+            ],
+            "bucket_labels": [
+              "0-63",
+              "64-127",
+              "128-255",
+              "256-511",
+              "512-1023",
+              "1024-2047",
+              "2048+"
+            ]
+          },
+          "n_documents": 159,
+          "pct_over_512_tokens": 0.0,
+          "pct_under_64_tokens": 25.866747,
+          "tokens": {
+            "max": 512,
+            "mean": 170.977389,
+            "median": 110.0,
+            "min": 13,
+            "p90": 455.4
+          }
+        },
+        "python": {
+          "chars": {
+            "max": 2028,
+            "mean": 194.394975,
+            "median": 166.0,
+            "min": 8,
+            "p90": 316.6
+          },
+          "chunk_count": 995,
+          "histogram": {
+            "bucket_counts": [
+              675,
+              289,
+              29,
+              0,
+              2,
+              0,
+              0
+            ],
+            "bucket_edges": [
+              0,
+              64,
+              128,
+              256,
+              512,
+              1024,
+              2048
+            ],
+            "bucket_labels": [
+              "0-63",
+              "64-127",
+              "128-255",
+              "256-511",
+              "512-1023",
+              "1024-2047",
+              "2048+"
+            ]
+          },
+          "n_documents": 267,
+          "pct_over_512_tokens": 0.0,
+          "pct_under_64_tokens": 67.839196,
+          "tokens": {
+            "max": 512,
+            "mean": 59.20402,
+            "median": 51.0,
+            "min": 3,
+            "p90": 98.6
+          }
+        }
+      },
+      "self_sufficiency": {
+        "available": true,
+        "by_query_type": {
+          "exact_term": {
+            "n": 8,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 8,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 100.0,
+            "pct_split_across_boundary": 0.0,
+            "pct_split_across_chunks": 0.0
+          },
+          "lookup": {
+            "n": 16,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 15,
+            "n_split_across_boundary": 1,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 93.75,
+            "pct_split_across_boundary": 6.25,
+            "pct_split_across_chunks": 0.0
+          },
+          "synthesis": {
+            "n": 8,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 0,
+            "n_split_across_boundary": 2,
+            "n_split_across_chunks": 6,
+            "pct_not_in_any_chunk": 0.0,
+            "pct_single_chunk": 0.0,
+            "pct_split_across_boundary": 25.0,
+            "pct_split_across_chunks": 75.0
+          },
+          "unanswerable": {
+            "n": 0,
+            "n_not_in_any_chunk": 0,
+            "n_single_chunk": 0,
+            "n_split_across_boundary": 0,
+            "n_split_across_chunks": 0,
+            "pct_not_in_any_chunk": null,
+            "pct_single_chunk": null,
+            "pct_split_across_boundary": null,
+            "pct_split_across_chunks": null
+          }
+        },
+        "note": null,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 7.317073,
+        "pct_split_across_chunks": 18.75,
+        "per_anchor": {
+          "n": 41,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 38,
+          "n_split_across_boundary": 3,
+          "n_split_across_chunks": 0,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 92.682927,
+          "pct_split_across_boundary": 7.317073,
+          "pct_split_across_chunks": 0.0
+        },
+        "per_anchor_single_chunk_rate": 92.682927,
+        "per_question": {
+          "n": 32,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 23,
+          "n_split_across_boundary": 3,
+          "n_split_across_chunks": 6,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 71.875,
+          "pct_split_across_boundary": 9.375,
+          "pct_split_across_chunks": 18.75
+        },
+        "per_question_single_chunk_rate": 95.833333,
+        "per_single_anchor_question": {
+          "n": 24,
+          "n_not_in_any_chunk": 0,
+          "n_single_chunk": 23,
+          "n_split_across_boundary": 1,
+          "n_split_across_chunks": 0,
+          "pct_not_in_any_chunk": 0.0,
+          "pct_single_chunk": 95.833333,
+          "pct_split_across_boundary": 4.166667,
+          "pct_split_across_chunks": 0.0
+        },
+        "unresolved_evidence": []
+      },
+      "tokens": {
+        "max": 512,
+        "mean": 145.185529,
+        "median": 86.0,
+        "min": 3,
+        "p90": 421.9
+      }
+    }
+  },
+  "sweep": {
+    "rows": [
+      {
+        "chunk_count": 7960,
+        "chunk_size_tokens": 128,
+        "mean_tokens": 125.972362,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 2.439024,
+        "pct_split_across_chunks": 21.875,
+        "per_anchor_single_chunk_rate": 97.560976,
+        "per_question_single_chunk_rate": 100.0,
+        "strategy": "fixed"
+      },
+      {
+        "chunk_count": 9485,
+        "chunk_size_tokens": 128,
+        "mean_tokens": 83.736637,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 0.0,
+        "pct_split_across_chunks": 25.0,
+        "per_anchor_single_chunk_rate": 100.0,
+        "per_question_single_chunk_rate": 100.0,
+        "strategy": "recursive"
+      },
+      {
+        "chunk_count": 7798,
+        "chunk_size_tokens": 128,
+        "mean_tokens": 80.282124,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 4.878049,
+        "pct_split_across_chunks": 21.875,
+        "per_anchor_single_chunk_rate": 95.121951,
+        "per_question_single_chunk_rate": 95.833333,
+        "strategy": "semantic"
+      },
+      {
+        "chunk_count": 3165,
+        "chunk_size_tokens": 256,
+        "mean_tokens": 241.07109,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 0.0,
+        "pct_split_across_chunks": 25.0,
+        "per_anchor_single_chunk_rate": 100.0,
+        "per_question_single_chunk_rate": 100.0,
+        "strategy": "fixed"
+      },
+      {
+        "chunk_count": 3702,
+        "chunk_size_tokens": 256,
+        "mean_tokens": 186.882766,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 0.0,
+        "pct_split_across_chunks": 25.0,
+        "per_anchor_single_chunk_rate": 100.0,
+        "per_question_single_chunk_rate": 100.0,
+        "strategy": "recursive"
+      },
+      {
+        "chunk_count": 5135,
+        "chunk_size_tokens": 256,
+        "mean_tokens": 121.916261,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 7.317073,
+        "pct_split_across_chunks": 18.75,
+        "per_anchor_single_chunk_rate": 92.682927,
+        "per_question_single_chunk_rate": 95.833333,
+        "strategy": "semantic"
+      },
+      {
+        "chunk_count": 1592,
+        "chunk_size_tokens": 512,
+        "mean_tokens": 429.861809,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 0.0,
+        "pct_split_across_chunks": 25.0,
+        "per_anchor_single_chunk_rate": 100.0,
+        "per_question_single_chunk_rate": 100.0,
+        "strategy": "fixed"
+      },
+      {
+        "chunk_count": 1846,
+        "chunk_size_tokens": 512,
+        "mean_tokens": 355.267606,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 0.0,
+        "pct_split_across_chunks": 25.0,
+        "per_anchor_single_chunk_rate": 100.0,
+        "per_question_single_chunk_rate": 100.0,
+        "strategy": "recursive"
+      },
+      {
+        "chunk_count": 4312,
+        "chunk_size_tokens": 512,
+        "mean_tokens": 145.185529,
+        "pct_not_in_any_chunk": 0.0,
+        "pct_split_across_boundary": 7.317073,
+        "pct_split_across_chunks": 18.75,
+        "per_anchor_single_chunk_rate": 92.682927,
+        "per_question_single_chunk_rate": 95.833333,
+        "strategy": "semantic"
+      }
+    ],
+    "sizes": [
+      128,
+      256,
+      512
+    ]
+  }
+}

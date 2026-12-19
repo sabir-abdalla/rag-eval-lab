@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "tradeoffs": [
+    {
+      "cost_delta_usd": 0.0,
+      "from": "rerank_off",
+      "latency_delta_ms": 4.832547,
+      "quality_delta": {
+        "answer_relevancy": 0.046726,
+        "context_precision": -0.003472,
+        "context_recall": 0.071121,
+        "faithfulness": 0.0
+      },
+      "to": "baseline",
+      "verdict": "worth_it"
+    }
+  ],
+  "variants": [
+    {
+      "config": {
+        "abstention_min_coverage": 0.34,
+        "abstention_score_floor": 0.0,
+        "chunk_overlap_tokens": 50,
+        "chunk_size_tokens": 512,
+        "chunking_strategy": "recursive",
+        "embedding_dim": 256,
+        "embedding_model": "hashing-256",
+        "embedding_provider": "hashing",
+        "judge_provider": "deterministic",
+        "llm_model": "deterministic-v1",
+        "llm_provider": "deterministic",
+        "llm_temperature": 0.0,
+        "rerank_enabled": true,
+        "rerank_model": "lexical-overlap-v1",
+        "rerank_provider": "lexical",
+        "rrf_k": 60,
+        "seed": 42,
+        "top_k_dense": 10,
+        "top_k_fused": 10,
+        "top_k_rerank": 3,
+        "top_k_sparse": 10
+      },
+      "cost": {
+        "mean_input_tokens": 1250.35,
+        "mean_output_tokens": 235.65,
+        "mean_usd_per_query": 0.0,
+        "total_usd": 0.0
+      },
+      "latency": {
+        "bottleneck_stage": "retrieve",
+        "mean_ms": 11.633765,
+        "p50_ms": 11.3458,
+        "p95_ms": 14.2633
+      },
+      "n_questions": 40,
+      "quality": {
+        "answer_relevancy": 0.780407,
+        "context_precision": 0.935764,
+        "context_recall": 0.858889,
+        "faithfulness": 1.0
+      },
+      "variant": "baseline"
+    },
+    {
+      "config": {
+        "chunk_overlap_tokens": 50,
+        "chunk_size_tokens": 512,
+        "chunking_strategy": "recursive",
+        "embedding_dim": 256,
+        "embedding_model": "hashing-256",
+        "embedding_provider": "hashing",
+        "judge_provider": "deterministic",
+        "llm_model": "deterministic-v1",
+        "llm_provider": "deterministic",
+        "llm_temperature": 0.0,
+        "rerank_enabled": false,
+        "rerank_model": "lexical-overlap-v1",
+        "rerank_provider": "lexical",
+        "rrf_k": 60,
+        "seed": 42,
+        "top_k_dense": 10,
+        "top_k_fused": 10,
+        "top_k_rerank": 3,
+        "top_k_sparse": 10
+      },
+      "cost": {
+        "mean_input_tokens": 1021.4,
+        "mean_output_tokens": 232.1,
+        "mean_usd_per_query": 0.0,
+        "total_usd": 0.0
+      },
+      "latency": {
+        "bottleneck_stage": "retrieve",
+        "mean_ms": 6.801218,
+        "p50_ms": 6.5404,
+        "p95_ms": 9.025
+      },
+      "n_questions": 40,
+      "quality": {
+        "answer_relevancy": 0.733681,
+        "context_precision": 0.939236,
+        "context_recall": 0.787768,
+        "faithfulness": 1.0
+      },
+      "variant": "rerank_off"
+    }
+  ]
+}
